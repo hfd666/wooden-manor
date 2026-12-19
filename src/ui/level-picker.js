@@ -14,6 +14,11 @@ export function levelRows(currentId,getRecord){
   });
 }
 
+export function starMarks(objectives){
+  const filled=objectives.filter(star=>star.lit).length;
+  return '★'.repeat(filled)+'☆'.repeat(objectives.length-filled);
+}
+
 export function levelProgress(rows){
   const passed=rows.filter(r=>r.passed).length;
   const stars=rows.reduce((count,r)=>count+r.stars,0);
@@ -60,7 +65,7 @@ export function mountLevelPicker(root,{getRecord,onSelect,onVisibility}){
     if(row.fewestShots)detail.append(span('level-award',row.fewestShots===1?'一击奇迹':'最少 '+row.fewestShots+' 发通关'));
     const record=span('level-row-score','');
     if(row.stars){
-      const marks=span('level-stars',row.objectives.map(star=>star.lit?'★':'☆').join(''));
+      const marks=span('level-stars',starMarks(row.objectives));
       marks.setAttribute('role','img');
       marks.setAttribute('aria-label',row.objectives.map(starLabel).join('，'));
       record.append(marks);
