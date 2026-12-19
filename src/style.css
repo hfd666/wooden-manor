@@ -85,7 +85,6 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .level-panel-header{display:flex;align-items:center;justify-content:space-between;padding:4cqw 4.5cqw 2.5cqw;border-bottom:1px solid #b3834d45;flex:none}
 .level-panel-header h2{font-size:5.8cqw;letter-spacing:.06em;margin:0;font-weight:900}
 .level-panel-header p{margin:.7cqw 0 0;font-size:3.3cqw;font-weight:700;color:#71491d}
-#old-record-note{font-size:2.9cqw;font-weight:500}
 .level-close{height:max(40px,9cqw);width:max(40px,9cqw);font-size:6.3cqw;line-height:1;padding:0}
 .level-list{overflow-y:auto;overscroll-behavior:contain;padding:1cqw 3cqw 3.5cqw;min-height:0;scrollbar-width:thin}
 .level-group h3{margin:2cqw 1cqw 1.1cqw;color:#774924;font-size:3.4cqw;font-weight:800}
@@ -93,10 +92,10 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .level-number{width:7cqw;flex:none;font-size:4.1cqw;font-family:Arial,sans-serif;font-weight:900;color:#9a6537;font-variant-numeric:tabular-nums}
 .level-detail{display:grid;gap:.5cqw;flex:1;min-width:0;line-height:1.35}
 .level-name{font-size:3.9cqw;font-weight:800}
-.level-targets,.level-legacy,.level-award{font-size:2.9cqw;color:#76512e}
+.level-targets,.level-award{font-size:2.9cqw;color:#76512e}
 .level-award{font-weight:700;color:#366d25}
 .level-stars{color:#aa660a;font-size:3.75cqw;letter-spacing:.08em;line-height:1.1;white-space:nowrap}
-.level-row.current :is(.level-targets,.level-legacy){color:#f5e8ce}
+.level-row.current .level-targets{color:#f5e8ce}
 .level-row.current :is(.level-stars,.level-award){color:#ffdc7d}
 .level-row-score{display:flex;flex-direction:column;gap:.2cqw;align-items:flex-end;flex:none}
 .level-row-score small{font-size:2.8cqw;color:#76512e;white-space:nowrap}

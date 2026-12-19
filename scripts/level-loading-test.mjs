@@ -19,6 +19,9 @@ assert.equal(angkor.score,9000);assert(angkor.current);assert.equal(angkor.stars
 assert.equal(rows.find(r=>r.id==='tower-bridge').score,null);
 assert.equal(rows.find(r=>r.id==='saint-basil').score,null);
 assert.equal(rows[0].level.difficulty,1);
+const oldRows=levelRows('angkor-wat',level=>level.id==='taj-mahal'?{score:0,stars:0,passed:false,legacy:{passed:true,stars:3,score:6017}}:null);
+const oldTaj=oldRows.find(r=>r.id==='taj-mahal');
+assert.equal(oldTaj.passed,false);assert.equal(oldTaj.score,null);assert.equal('legacy' in oldTaj,false);assert.equal(oldRows.find(r=>r.id==='angkor-wat').passed,false);
 const manifest=JSON.parse(fs.readFileSync('dist/.vite/manifest.json','utf8'));
 assert.equal(manifest['index.html'].dynamicImports.length,LEVELS.length);
 for(const level of LEVELS)assert(manifest['src/levels/'+level.module+'.js'].isDynamicEntry);

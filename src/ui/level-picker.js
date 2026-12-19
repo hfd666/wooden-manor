@@ -7,9 +7,9 @@ export function levelRows(currentId,getRecord){
     return {
       level,id:level.id,name:level.name,number:levelNumber(level),difficulty:level.difficulty,
       available:!!level.implemented,current:level.id===currentId,score:record?.score||null,
-      passed:!!(record?.passed||record?.legacy?.passed),
+      passed:!!record?.passed,
       stars:record?.stars||0,objectives:objectives(level,record||{}),
-      fewestShots:record?.fewestShots||0,legacy:record?.legacy
+      fewestShots:record?.fewestShots||0
     };
   });
 }
@@ -36,8 +36,7 @@ export function mountLevelPicker(root,{getRecord,onSelect,onVisibility}){
         <div>
           <h2 id="level-picker-title">关卡选择</h2>
           <p id="level-progress"></p>
-          <p id="old-record-note" hidden>保留旧版通关，星数仅统计新版</p>
-        </div>
+                </div>
         <button type="button" class="blue level-close" aria-label="关闭关卡列表">×</button>
       </div>
       <div class="level-list"></div>
@@ -59,11 +58,6 @@ export function mountLevelPicker(root,{getRecord,onSelect,onVisibility}){
     const {goal,par,deep}=row.level;
     detail.append(span('level-targets',goal+'% 通关 · '+par+' 发巧拆 · '+deep+'% 深拆'));
     if(row.fewestShots)detail.append(span('level-award',row.fewestShots===1?'一击奇迹':'最少 '+row.fewestShots+' 发通关'));
-    if(row.legacy){
-      const old=row.legacy;
-      const status=old.passed?'已通关 · '+old.stars+' 星':'未通关';
-      detail.append(span('level-legacy','旧版 '+status+' · '+old.score+' 分'));
-    }
     const record=span('level-row-score','');
     if(row.stars){
       const marks=span('level-stars',row.objectives.map(star=>star.lit?'★':'☆').join(''));
@@ -90,7 +84,6 @@ export function mountLevelPicker(root,{getRecord,onSelect,onVisibility}){
   function render(){
     const rows=levelRows(currentId,getRecord);
     overlay.querySelector('#level-progress').textContent=levelProgress(rows);
-    overlay.querySelector('#old-record-note').hidden=!rows.some(row=>row.legacy);
     list.replaceChildren();
     for(const [i,title] of ['入门','进阶','挑战'].entries()){
       const group=document.createElement('div');
