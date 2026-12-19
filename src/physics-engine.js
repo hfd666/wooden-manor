@@ -18,7 +18,7 @@ export class PhysicsEngine {
     this.world?.free();this.world=null;this.queue?.free();this.queue=new R.EventQueue(true);
     this.parts=[];this.bullets.clear();this.lookup.clear();this.hits=[];this.time=this.acc=this.tick=0;this.angle=angle;
     this.level=LEVELS[level];
-    this.shots=this.rate=this.tenths=this.quickTenths=this.passShot=this.pendingCount=0;
+    this.shots=this.rate=this.tenths=this.quickTenths=this.deepTenths=this.passShot=this.pendingCount=0;
     // Identical contact graph and solver profile on both platforms. Only
     // scheduling (steps per callback) depends on the display device.
     this.localized=true;this.mobile=!!mobile;this.released=[];this.ballShape=new R.Ball(GAME.radius);
@@ -218,7 +218,7 @@ export class PhysicsEngine {
     const partStates=Uint8Array.from(this.parts,p=>p.credit?2:p.candidate?1:0);
     const hits=this.hits.splice(0);
     return {poses,bullets,stable,structureStable,active,partStates,shots:this.shots,
-      rate:this.rate,tenths:this.tenths,quickTenths:this.quickTenths,passShot:this.passShot,pendingCount:this.pendingCount,
+      rate:this.rate,tenths:this.tenths,quickTenths:this.quickTenths,deepTenths:this.deepTenths,passShot:this.passShot,pendingCount:this.pendingCount,
       angle:this.angle,ms,steps,hits,simTime:this.time,debt:this.acc};
   }
   preview(origin,velocity,time,angle){

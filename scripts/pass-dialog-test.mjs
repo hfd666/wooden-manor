@@ -9,11 +9,11 @@ const target=id=>LEVELS.findIndex(level=>level.id===id);
 assert.equal(tower.name,'伦敦塔桥');
 assert.equal(LEVELS[8].id,'saint-basil');
 
-const clearedOnly=assess(tower,{shots:1,tenths:400,quickTenths:400,passShot:0});
+const clearedOnly=assess(tower,{shots:1,tenths:400,quickTenths:400,deepTenths:400,passShot:0});
 assert.equal(passSummary(4,clearedOnly,null),null,'an unpassed attempt never opens the pass dialog');
 
 // A one-shot clear earns the quick star, still misses deep, and is tagged as a miracle.
-const quickOne=assess(tower,{shots:1,tenths:751,quickTenths:751,passShot:1});
+const quickOne=assess(tower,{shots:1,tenths:751,quickTenths:751,deepTenths:751,passShot:1});
 const close=passSummary(4,quickOne,{score:7000},true);
 assert.equal(close.name,'伦敦塔桥');
 assert.equal(close.number,1);
@@ -24,16 +24,16 @@ assert.equal(close.quick,true);
 assert.equal(close.deep,false);
 assert.equal(close.miracle,true);
 assert.equal(close.breakdown,'拆除 5257 · 巧拆 +1500');
-assert.equal(close.rule,'再拆 9.9% 可获深拆星和 1500 分');
+assert.equal(close.rule,'再拆 9.9% 可获深拆星和 1500 分（限 4 发内）');
 assert.equal(close.action,'继续拆到 85%');
 assert.equal(close.best,7000);
 assert.equal(close.persistent,true);
 assert.equal(close.next,target('taj-mahal'));
-assert.deepEqual(close.goals.map(g=>g.label),['通关 70%','巧拆 3 发内','深拆 85%']);
+assert.deepEqual(close.goals.map(g=>g.label),['通关 70%','巧拆 3 发内','深拆 4 发内·85%']);
 assert.deepEqual(close.goals.map(g=>g.lit),[true,true,false]);
 
 // Deep first but missed the par window: retry is the only path to three stars.
-const deepSlow=assess(tower,{shots:4,tenths:860,quickTenths:690,passShot:4});
+const deepSlow=assess(tower,{shots:4,tenths:860,quickTenths:690,deepTenths:860,passShot:4});
 const slowSummary=passSummary(4,deepSlow,{score:100},true);
 assert.equal(slowSummary.score,7520);
 assert.equal(slowSummary.stars,2);
@@ -45,7 +45,7 @@ assert.equal(slowSummary.rule,'3 发内拆到 70% 可集齐三星');
 assert.equal(slowSummary.action,'重试 · 3 发内通关');
 assert.equal(slowSummary.best,7520);
 
-const three=assess(tower,{shots:3,tenths:850,quickTenths:700,passShot:2});
+const three=assess(tower,{shots:3,tenths:850,quickTenths:700,deepTenths:850,passShot:2});
 const fullSummary=passSummary(4,three,null);
 assert.equal(fullSummary.score,8950);
 assert.equal(fullSummary.stars,3);
@@ -53,7 +53,7 @@ assert.equal(fullSummary.action,'再挑战');
 assert.equal(fullSummary.rule,'三星达成 · 继续拆除还能提高得分');
 assert.equal(fullSummary.breakdown,'拆除 5950 · 巧拆 +1500 · 深拆 +1500');
 
-const perfect=assess(tower,{shots:2,tenths:1000,quickTenths:1000,passShot:1});
+const perfect=assess(tower,{shots:2,tenths:1000,quickTenths:1000,deepTenths:1000,passShot:1});
 const perfectSummary=passSummary(4,perfect,null);
 assert.equal(perfectSummary.score,10000);
 assert.equal(perfectSummary.stars,3);
@@ -61,10 +61,27 @@ assert.equal(perfectSummary.rule,'全部拆除 · 满分达成');
 assert.equal(perfectSummary.miracle,true);
 
 const lastLevel=LEVELS[8];
-const last=passSummary(8,assess(lastLevel,{shots:2,tenths:900,quickTenths:900,passShot:2}),null);
+const last=passSummary(8,assess(lastLevel,{shots:2,tenths:900,quickTenths:900,deepTenths:900,passShot:2}),null);
 assert.equal(last.next,null,'the final stop loops back to the level picker');
 const notStored=passSummary(4,quickOne,{score:7000},false);
 assert.equal(notStored.persistent,false);
+
+// A slow 100% clear that passed early keeps quick but misses deep after the shot window.
+const slowFull=assess(tower,{shots:26,tenths:1000,quickTenths:751,deepTenths:814,passShot:2});
+const slowFullSummary=passSummary(4,slowFull,{score:8000},true);
+assert.equal(slowFullSummary.score,8500);
+assert.equal(slowFullSummary.stars,2);
+assert.equal(slowFullSummary.breakdown,'拆除 7000 · 巧拆 +1500');
+assert.equal(slowFullSummary.rule,'4 发内拆到 85% 可获深拆星和 1500 分');
+assert.equal(slowFullSummary.action,'重试挑战');
+assert.equal(slowFullSummary.best,8500);
+// Passed late without quick and after the deep window: retry for the quick star.
+const slowLate=assess(tower,{shots:6,tenths:900,quickTenths:600,deepTenths:600,passShot:6});
+const slowLateSummary=passSummary(4,slowLate,{score:100},true);
+assert.equal(slowLateSummary.score,6300);
+assert.equal(slowLateSummary.stars,1);
+assert.equal(slowLateSummary.rule,'3 发内拆到 70% 可集齐三星');
+assert.equal(slowLateSummary.action,'重试 · 3 发内通关');
 
 class Node {
   constructor(rect={left:20,top:100,width:300,height:350}){
@@ -114,14 +131,14 @@ assert.equal(node('target').textContent,'拆除 5257 · 巧拆 +1500');
 assert.equal(node('best').textContent,'7000');
 assert.equal(node('shots').textContent,'1 次');
 assert.equal(node('rate').textContent,'75.1%');
-assert.equal(node('rule').textContent,'再拆 9.9% 可获深拆星和 1500 分');
+assert.equal(node('rule').textContent,'再拆 9.9% 可获深拆星和 1500 分（限 4 发内）');
 assert.equal(node('continue').textContent,'继续拆到 85%');
 assert.equal(node('next').textContent,'下一关');
 assert.equal(node('next').getAttribute('data-next'),'1');
 assert.equal(node('storage').hidden,true);
 assert.equal(node('objective-0').textContent,'通关 70%');
 assert.equal(node('objective-1').textContent,'巧拆 3 发内');
-assert.equal(node('objective-2').textContent,'深拆 85%');
+assert.equal(node('objective-2').textContent,'深拆 4 发内·85%');
 assert(node('objective-0').classes.has('lit')&&node('objective-1').classes.has('lit')&&!node('objective-2').classes.has('lit'));
 assert.equal((node('stars').innerHTML.match(/is-lit/g)||[]).length,2);
 assert.equal((node('stars').innerHTML.match(/is-dim/g)||[]).length,1);
@@ -180,6 +197,17 @@ assert.equal(node('next').textContent,'选择关卡');
 assert.equal(node('next').getAttribute('data-next'),'0');
 node('next').events.click();
 assert.deepEqual(selected,[target('taj-mahal'),null]);
+
+// The slow full-clear card explains the expired deep window and marks the retry action as a restart.
+assert(dialog.show(slowFullSummary));
+assert.equal(node('title').textContent,'挑战成功');
+assert.equal(node('score').textContent,'8500');
+assert.equal(node('target').textContent,'拆除 7000 · 巧拆 +1500');
+assert.equal(node('rule').textContent,'4 发内拆到 85% 可获深拆星和 1500 分');
+assert.equal(node('continue').textContent,'重试挑战');
+node('continue').events.click();
+assert.deepEqual(retried,[1,1]);
+assert(!dialog.isOpen);
 
 // A failed storage write is disclosed inside the card.
 assert(dialog.show(notStored));

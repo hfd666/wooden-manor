@@ -1,6 +1,6 @@
 import {assess,betterAttempt,RULE_VERSION} from './scoring.js';
 
-export const RECORD_KEY='wooden-manor:records:v3';
+export const RECORD_KEY='wooden-manor:records:v4';
 export const PREVIOUS_RECORD_KEY='wooden-manor:records:v2';
 export const LEGACY_RECORD_KEY='wooden-manor:records:v1';
 
@@ -22,12 +22,13 @@ function legacyAttempt(level,value){
 
 function readAttempt(level,value){
   if(!positive(value?.shots)||!positive(value.tenths)||value.tenths>1000)return null;
-  const {shots,tenths,quickTenths,passShot}=value;
-  if(!Number.isInteger(quickTenths)||quickTenths<0||quickTenths>tenths)return null;
+  const {shots,tenths,quickTenths,deepTenths,passShot}=value;
+  if(!Number.isInteger(quickTenths)||!Number.isInteger(deepTenths)||quickTenths<0||quickTenths>deepTenths||deepTenths>tenths)return null;
   if(shots<=level.par && quickTenths!==tenths)return null;
+  if(shots<=level.deepShots && deepTenths!==tenths)return null;
   if(!Number.isSafeInteger(passShot)||passShot<0||passShot>shots)return null;
   const result=assess(level,value);
-  if(result.passed!==(passShot>0)||result.quick!==(passShot>0&&passShot<=level.par))return null;
+  if(result.passed!==(passShot>0)||result.quick!==(passShot>0&&passShot<=level.par)||result.deep!==(deepTenths>=level.deep*10))return null;
   return result;
 }
 function merge(best,attempt,fewest=0){

@@ -9,11 +9,15 @@ export function passSummary(index,result,best,persistent=true){
   const breakdown=['拆除 '+result.tenths*POINTS_PER_TENTH];
   if(result.quick)breakdown.push('巧拆 +'+STAR_BONUS);
   if(result.deep)breakdown.push('深拆 +'+STAR_BONUS);
-  const rule=!result.deep?'再拆 '+formatRate(level.deep*10-result.tenths)+' 可获深拆星和 '+STAR_BONUS+' 分':
+  const deepLeft=level.deepShots-result.shots;
+  const rule=result.deep&&result.quick?(result.tenths===1000?'全部拆除 · 满分达成':'三星达成 · 继续拆除还能提高得分'):
+    !result.deep&&deepLeft>0?'再拆 '+formatRate(level.deep*10-result.tenths)+' 可获深拆星和 '+STAR_BONUS+' 分（限 '+level.deepShots+' 发内）':
     !result.quick?level.par+' 发内拆到 '+level.goal+'% 可集齐三星':
-    result.tenths===1000?'全部拆除 · 满分达成':'三星达成 · 继续拆除还能提高得分';
-  const action=!result.deep?'继续拆到 '+level.deep+'%':!result.quick?'重试 · '+level.par+' 发内通关':'再挑战';
-  return {...result,name:level.name,number:levelNumber(level),goals,action,rule,
+    level.deepShots+' 发内拆到 '+level.deep+'% 可获深拆星和 '+STAR_BONUS+' 分';
+  const action=result.deep&&result.quick?'再挑战':
+    !result.deep&&deepLeft>0?'继续拆到 '+level.deep+'%':
+    !result.quick?'重试 · '+level.par+' 发内通关':'重试挑战';
+  return {...result,name:level.name,number:levelNumber(level),goals,action,rule,retry:result.deep||deepLeft<=0,
     breakdown:breakdown.join(' · '),best:Math.max(result.score,best?.score||0),persistent,
     next:nextLevelIndex(index)};
 }
@@ -190,7 +194,7 @@ export function mountPassDialog(root,{menuButton,onVisibility,onNext,onRetry}){
   close.addEventListener('click',continuePlaying);
   stay.addEventListener('click',()=>{
     if(!open||animation)return;
-    if(!summary.deep)return continuePlaying();
+    if(!summary.retry)return continuePlaying();
     reset();
     onRetry();
   });

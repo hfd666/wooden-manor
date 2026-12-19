@@ -117,10 +117,14 @@ function replay(mobile,lowFirst){
   history.push(result);
  }
  const last=history.at(-1);
- assert(last.deep&&last.passed);
- assert.equal(last.stars,lowFirst?3:2);
- assert.equal(last.quick,lowFirst);
- assert.equal(last.passShot,lowFirst?3:6);
+ assert(last.passed);
+ if(lowFirst){
+  assert(last.deep&&last.quick);assert.equal(last.stars,3);assert.equal(last.passShot,3);
+  assert(!history[3].deep&&history[4].deep,'bottom-up earns the deep star on shot five');
+ }else{
+  assert(!last.deep&&!last.quick);assert.equal(last.stars,1);assert.equal(last.passShot,6);
+  assert.equal(last.deepTenths,history[4].tenths,'top-down reaches 85% only after the deep window');
+ }
  assert(!history[0].passed);
  return history.map(s=>s.rate);
 }
@@ -138,7 +142,7 @@ for(const id of ['plinth','body-1-0','towerL-top','towerR-top','roof-C','aisleL'
 for(const lowFirst of [true,false]){
  const mobile=replay(true,lowFirst),desktop=replay(false,lowFirst);
  assert.deepEqual(mobile,desktop);
- console.log('PASS: Notre-Dame 53 independent pieces, both modes,',lowFirst?'bottom-up, three stars':'top-down, two stars',mobile);
+ console.log('PASS: Notre-Dame 53 independent pieces, both modes,',lowFirst?'bottom-up, three stars':'top-down, one star (deep window expired)',mobile);
 }
 const fallen=e.parts.find(p=>outsideDisk(p.body.translation()));
 if(fallen){const before=new T.Vector3().copy(fallen.body.translation());e.rotateTo(.8);const after=new T.Vector3().copy(fallen.body.translation()).applyAxisAngle(Y,.8);assert(before.distanceTo(after)<1e-4);}

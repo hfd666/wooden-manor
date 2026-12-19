@@ -31,11 +31,11 @@ export class RoundFlow {
     this.lastResult=null;
     return true;
   }
-  observe({tenths,quickTenths,passShot,pendingCount}){
+  observe({tenths,quickTenths,deepTenths,passShot,pendingCount}){
     const old=this.result;
     this.pendingCount=pendingCount;
-    if(tenths===old.tenths&&quickTenths===old.quickTenths&&passShot===old.passShot)return false;
-    this.result=assess(this.level,{shots:old.shots,tenths,quickTenths,passShot});
+    if(tenths===old.tenths&&quickTenths===old.quickTenths&&deepTenths===old.deepTenths&&passShot===old.passShot)return false;
+    this.result=assess(this.level,{shots:old.shots,tenths,quickTenths,deepTenths,passShot});
     this.quietSince=null;
     this.settled=false;
     return true;

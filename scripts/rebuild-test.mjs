@@ -27,7 +27,7 @@ assert.equal(restored.rate,0);assert.equal(restored.simTime,0);assert.equal(rest
 assert.deepEqual(Array.from(restored.poses),pristine,'exact settled construction restored');
 assert.deepEqual(engine.parts.map(p=>p.dependents.map(q=>q.d.id)),graph,'support graph restored');
 assert(engine.parts.every(p=>!p.credit&&!p.released&&!p.candidate),'damage, claims and release flags reset');
-assert.equal(restored.shots,0);assert.equal(restored.tenths,0);assert.equal(restored.quickTenths,0);
+assert.equal(restored.shots,0);assert.equal(restored.tenths,0);assert.equal(restored.quickTenths,0);assert.equal(restored.deepTenths,0);
 assert.equal(restored.passShot,0);assert.equal(restored.pendingCount,0);
 assert(restored.partStates.every(state=>state===0));
 // Verify that restored broadphase/colliders and contacts still work during a shot.

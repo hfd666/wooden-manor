@@ -40,15 +40,16 @@ export function observeBlock(p,tick,shots,kx,ky){
 
 // A late confirmation can move the earliest qualifying shot back. Sort only
 // when a block is added; memory stays bounded by the number of blocks.
-export function progressFor(parts,total,{goal,par}){
+export function progressFor(parts,total,{goal,par,deepShots}){
   const confirmed=parts.filter(p=>p.credit).sort((a,b)=>a.creditShot-b.creditShot);
-  let weight=0,tenths=0,quickTenths=0,passShot=0;
+  let weight=0,tenths=0,quickTenths=0,deepTenths=0,passShot=0;
   for(let i=0;i<confirmed.length;i++){
     const p=confirmed[i];
     weight+=p.weight;
     tenths=i+1===parts.length?1000:Math.min(999,Math.floor(1000*weight/total));
     if(p.creditShot<=par)quickTenths=tenths;
+    if(p.creditShot<=deepShots)deepTenths=tenths;
     if(!passShot&&tenths>=goal*10)passShot=p.creditShot;
   }
-  return {tenths,quickTenths,passShot,rate:tenths/10};
+  return {tenths,quickTenths,deepTenths,passShot,rate:tenths/10};
 }

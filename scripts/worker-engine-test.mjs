@@ -89,11 +89,12 @@ const fire=id=>e.fire(id,[0,1,7],[0,0,-23],0);
 }
 console.log('PASS: rebound, ownership, settled slide, falling, yaw, tilt, off-platform rotation and final sleep.');
 
-const level={goal:70,par:3};
+const level={goal:70,par:3,deepShots:4};
 const parts=[{weight:45,credit:true,creditShot:1},{weight:25,credit:false,creditShot:3},{weight:30,credit:true,creditShot:4}];
-assert.deepEqual(progressFor(parts,100,level),{tenths:750,quickTenths:450,passShot:4,rate:75});
+assert.deepEqual(progressFor(parts,100,level),{tenths:750,quickTenths:450,deepTenths:750,passShot:4,rate:75});
 parts[1].credit=true;
-assert.deepEqual(progressFor(parts,100,level),{tenths:1000,quickTenths:700,passShot:3,rate:100},'a delayed par block can move pass back to par');
+assert.deepEqual(progressFor(parts,100,level),{tenths:1000,quickTenths:700,deepTenths:1000,passShot:3,rate:100},'a delayed par block can move pass back to par');
+assert.deepEqual(progressFor(parts,100,{goal:70,par:3,deepShots:3}),{tenths:1000,quickTenths:700,deepTenths:700,passShot:3,rate:100},'a slow block never counts toward the deep window');
 assert.equal(progressFor([{credit:true,weight:99.999,creditShot:1},{credit:false,weight:.001}],100,level).tenths,999);
 
 // Replay a real route with different batch sizes. At equal simulated steps the
@@ -118,13 +119,14 @@ function replay(mobile){
       assert.equal(state.passShot>0,state.tenths>=level.goal*10);
       assert.equal(state.passShot>0&&state.passShot<=level.par,state.quickTenths>=level.goal*10);
       if(n+1<=level.par)assert.equal(state.quickTenths,state.tenths);
+      if(n+1<=level.deepShots)assert.equal(state.deepTenths,state.tenths);
     }
     assert.equal(hits.length,1);assert(e.parts.some(p=>p.d.id===hits[0].partId));
-    return [hits[0].partId,state.tenths,state.quickTenths,state.passShot,state.partStates];
+    return [hits[0].partId,state.tenths,state.quickTenths,state.deepTenths,state.passShot,state.partStates];
   });
 }
 const phone=replay(true);
-assert.equal(phone.at(-1)[3],2);
-assert(phone.at(-1)[1]>=LEVELS[4].deep*10&&phone.at(-1)[1]>phone.at(-1)[2]);
+assert.equal(phone.at(-1)[4],2);
+assert(phone.at(-1)[3]>=LEVELS[4].deep*10&&phone.at(-1)[1]>=phone.at(-1)[3]);
 assert.deepEqual(replay(false),phone,'identical mobile and desktop physics');
 console.log('PASS: same route, impact IDs, per-part progress and first pass on mobile and desktop.');

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {PhysicsEngine} from '../src/physics-engine.js';
 import {solveShot} from '../src/ballistics.js';
 import {RoundFlow,SHOT_INTERVAL} from '../src/round-flow.js';
-const engine=await PhysicsEngine.create(),round=new RoundFlow({goal:75,par:3,deep:80});
+const engine=await PhysicsEngine.create(),round=new RoundFlow({goal:75,par:3,deep:80,deepShots:4});
 engine.build(0,true);
 const part=engine.parts.find(p=>p.d.id==='top-cap-1'),target=new THREE.Vector3().copy(part.body.translation());target.z+=part.d.d/2-.01;
 const pivot=new THREE.Vector3(0,.395,8),origin=pivot.clone();
