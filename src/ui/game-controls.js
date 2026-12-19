@@ -30,8 +30,8 @@ export function mountGameControls(root,{onRetry,onOpenLevels}){
   header.innerHTML=`
     <div class="challenge-hud">
       <div class="score-row">
-        <div class="score-cell shot-count"><span class="metric-label"><i class="metric-icon metric-shot" aria-hidden="true"></i>发射</span><b id="shots">00</b></div>
-        <div class="score-cell collapse-rate"><span class="metric-label"><i class="metric-icon metric-layers" aria-hidden="true"></i>已拆</span><b id="collapse">0.0%</b></div>
+        <div class="score-cell shot-count"><span class="metric-label"><i class="metric-icon metric-shot" aria-hidden="true"></i>发射</span><b id="shots">0</b></div>
+        <div class="score-cell collapse-rate"><span class="metric-label"><i class="metric-icon metric-layers" aria-hidden="true"></i>已拆</span><b id="collapse">0</b></div>
         <div class="score-cell current-score"><span class="metric-label"><i class="metric-icon metric-crown" aria-hidden="true"></i><span id="score-label">本局得分</span></span><b id="score">0</b></div>
       </div>
       <div class="objectives" role="group" aria-label="本关星级目标">
@@ -76,8 +76,8 @@ export function mountGameControls(root,{onRetry,onOpenLevels}){
       text(number,'第'+pad(levelNumber(level))+'关');
       text(title,level.name);
       title.classList.toggle('long-title',level.name.length>5);
-      text(shots,pad(result.shots));
-      text(rate,formatRate(result.tenths));
+      text(shots,String(result.shots));
+      text(rate,result.tenths?formatRate(result.tenths):'0');
       text(score,result.score);
       text(scoreLabel,recordBroken&&persistent?'新纪录':'本局得分');
       score.classList.toggle('is-record',!!(recordBroken&&persistent));

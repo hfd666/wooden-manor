@@ -83,8 +83,8 @@ assert(footer.innerHTML.indexOf('id="levelTitle"')<footer.innerHTML.indexOf('id=
 assert(!nodes.has('#score-progress')&&!nodes.has('#settle'));
 
 update(result());
-assert.equal(el('shots').textContent,'00');
-assert.equal(el('collapse').textContent,'0.0%');
+assert.equal(el('shots').textContent,'0');
+assert.equal(el('collapse').textContent,'0');
 assert.equal(el('score').textContent,'0');
 assert.equal(el('score-label').textContent,'本局得分');
 assert.equal(el('levelNo').textContent,'第01关');
@@ -102,14 +102,14 @@ assert.equal(el('switch-build').disabled,false);
 
 const opening=result(1,351,351,351,0);
 update(opening);
-assert.equal(el('shots').textContent,'01');
+assert.equal(el('shots').textContent,'1');
 assert.equal(el('collapse').textContent,'35.1%');
 assert.equal(el('score').textContent,'2457');
 assert.equal(el('notice').textContent,'再拆 34.9% 过关 · 3 发内通关还剩 2 发');
 assert(!el('notice').classes.has('is-guide'));
 
 update(threeStars,{message:'三星达成！'});
-assert.equal(el('shots').textContent,'03');
+assert.equal(el('shots').textContent,'3');
 assert.equal(el('collapse').textContent,'86.0%');
 assert.equal(el('score').textContent,'9020');
 assert.equal(el('goal').textContent,'通关 70%已达成，3 发内 70%已达成，4 发内 85%已达成');
@@ -148,7 +148,8 @@ assert.equal(el('round-status').hidden,false);
 
 update(result());
 assert.equal(el('score').textContent,'0');
-assert.equal(el('collapse').textContent,'0.0%');
+assert.equal(el('shots').textContent,'0');
+assert.equal(el('collapse').textContent,'0');
 assert.equal(el('goal').textContent,'');
 
 ui.setMenuOpen(true);assert(header.inert&&footer.inert);
