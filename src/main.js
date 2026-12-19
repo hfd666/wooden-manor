@@ -262,6 +262,9 @@ async function build(next=levelIndex){
  if(!base)platform();if(!cannon)createCannon();
  if(!sceneReady)$('loading').classList.remove('hidden');
  else post('pause');
+ // Reset the HUD to its default zeros immediately while the next level builds,
+ // so the previous round's shots, rate and score never linger on screen.
+ round.reset(LEVELS[next]);checkpoint=null;recordBroken=false;feedback=new ImpactFeedback();
  updateHUD();
  try{
    // Fetch only the selected model; both rendering and physics consume the

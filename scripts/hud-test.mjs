@@ -35,12 +35,12 @@ assert.equal(feedback({result:result(6,1000,860,860,2)}),'已全部拆除');
 assert.equal(feedback({result:result(2,800,800,800,2),message:'3 发内通关！'}),'3 发内通关！');
 
 const goals=objectives(level,threeStars);
-assert.deepEqual(goals.map(g=>g.label),['通关 86%','3 发内 86%','4 发内 86%']);
+assert.deepEqual(goals.map(g=>g.label),['通关 70%','3 发内 70%','4 发内 85%']);
 assert(goals.every(g=>g.lit));
-assert.deepEqual(objectives(level,result()),[{label:'通关 0%',lit:false},{label:'3 发内 0%',lit:false},{label:'4 发内 0%',lit:false}]);
+assert.deepEqual(objectives(level,result()),[{label:'通关 70%',lit:false},{label:'3 发内 70%',lit:false},{label:'4 发内 85%',lit:false}]);
 assert.equal(formatRate(711),'71.1%');
-assert.equal(starLabel(goals[0]),'通关 86%，已获得');
-assert.equal(starLabel(objectives(level,result())[0]),'通关 0%，未获得');
+assert.equal(starLabel(goals[0]),'通关 70%，已获得');
+assert.equal(starLabel(objectives(level,result())[0]),'通关 70%，未获得');
 
 // Check controls against a minimal DOM adapter: live updates do not require WebGL.
 class Node {
@@ -89,9 +89,9 @@ assert.equal(el('score').textContent,'0');
 assert.equal(el('score-label').textContent,'本局得分');
 assert.equal(el('levelNo').textContent,'第01关');
 assert.equal(el('levelTitle').textContent,'伦敦塔桥');
-assert.equal(el('objective-0').textContent,'通关 0%');
-assert.equal(el('objective-1').textContent,'3 发内 0%');
-assert.equal(el('objective-2').textContent,'4 发内 0%');
+assert.equal(el('objective-0').textContent,'通关 70%');
+assert.equal(el('objective-1').textContent,'3 发内 70%');
+assert.equal(el('objective-2').textContent,'4 发内 85%');
 assert(!el('objective-0').classes.has('lit')&&!el('objective-1').classes.has('lit')&&!el('objective-2').classes.has('lit'));
 assert.equal(el('goal').textContent,'');
 assert.equal(el('notice').textContent,'点击积木发射 · 滑动旋转');
@@ -112,9 +112,9 @@ update(threeStars,{message:'三星达成！'});
 assert.equal(el('shots').textContent,'03');
 assert.equal(el('collapse').textContent,'86.0%');
 assert.equal(el('score').textContent,'9020');
-assert.equal(el('goal').textContent,'通关 86%已达成，3 发内 86%已达成，4 发内 86%已达成');
+assert.equal(el('goal').textContent,'通关 70%已达成，3 发内 70%已达成，4 发内 85%已达成');
 assert(el('objective-0').classes.has('lit')&&el('objective-1').classes.has('lit')&&el('objective-2').classes.has('lit'));
-assert.equal(el('objective-2').getAttribute('aria-label'),'4 发内 86%，已获得');
+assert.equal(el('objective-2').getAttribute('aria-label'),'4 发内 85%，已获得');
 assert.equal(el('notice').textContent,'三星达成！');
 
 update(threeStars,{recordBroken:true,best:{score:9020}});
