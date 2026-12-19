@@ -25,8 +25,8 @@ export class ImpactFeedback {
     if(result.stars>previous.stars){
       this.text=result.miracle&&!previous.passed?'一击奇迹！':
         result.stars===3?'三星达成！':
-        result.deep&&level?'获得 '+level.deepShots+' 发内通关！':
-        result.quick&&level?level.par+' 发内通关！':'已通关！';
+        result.deep&&level?'获得 '+level.deepShots+' 发内 '+level.deep+'%！':
+        result.quick&&level?level.par+' 发内 '+level.goal+'%！':'已通关！';
       this.expires=now+1.6;
     }else if(result.score>previous.score && now>=this.expires){
       this.text='拆除 +'+(result.score-previous.score)+' 分';

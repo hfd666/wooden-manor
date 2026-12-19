@@ -14,8 +14,8 @@ export function roundFeedback({level,result,settling,pendingCount,message}){
   if(result.deep)return result.quick?'三星达成 · 继续拆除可提高得分':'重试时在 '+level.par+' 发内通关可集齐三星';
   if(result.passed){
     const deepLeft=level.deepShots-result.shots;
-    return deepLeft>0?'已通关 · 再拆 '+formatRate(level.deep*10-result.tenths)+' 可获 '+level.deepShots+' 发内通关（还剩 '+deepLeft+' 发）':
-      '已通关 · 重试时 '+level.deepShots+' 发内拆到 '+level.deep+'% 可获 '+level.deepShots+' 发内通关';
+    return deepLeft>0?'已通关 · 再拆 '+formatRate(level.deep*10-result.tenths)+' 可点亮 '+level.deepShots+' 发内 '+level.deep+'%（还剩 '+deepLeft+' 发）':
+      '已通关 · 重试时 '+level.deepShots+' 发内拆到 '+level.deep+'% 可获第三颗星';
   }
   const left=level.par-result.shots;
   if((settling||pendingCount)&&left===0)return '连锁中 · 等积木落稳再补射';

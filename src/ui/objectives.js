@@ -4,9 +4,9 @@
 // keeps the first star and its confirmed demolition points.
 export function objectives(level,result){
   return [
-    {label:'通关', lit:result.passed},
-    {label:level.par+' 发内通关', lit:result.quick},
-    {label:level.deepShots+' 发内通关 '+level.deep+'%', lit:result.deep}
+    {label:'通关 '+level.goal+'%', lit:result.passed},
+    {label:level.par+' 发内 '+level.goal+'%', lit:result.quick},
+    {label:level.deepShots+' 发内 '+level.deep+'%', lit:result.deep}
   ];
 }
 
