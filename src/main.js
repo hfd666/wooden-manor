@@ -234,7 +234,9 @@ function applySnapshot(m,initial=false){
  if(round.observe(m)){
    const result=round.result;
    feedback.progress(elapsed,previous,result);
-   if(result.stars>previous.stars || result.passShot!==previous.passShot || result.tenths===1000){
+   // Confirmed points and stars are committed immediately; settling only
+   // decides when the result card is shown, never whether a gain is saved.
+   if(result.score>previous.score || result.stars>previous.stars || result.passShot!==previous.passShot || result.tenths===1000){
      saveCheckpoint({...result,timedOut:false});
    }
  }

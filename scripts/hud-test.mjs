@@ -1,48 +1,156 @@
 import assert from 'node:assert/strict';
 import {roundFeedback,mountGameControls} from '../src/ui/game-controls.js';
+import {objectives,formatRate,starLabel} from '../src/ui/objectives.js';
+import {assess} from '../src/scoring.js';
 import {LEVELS} from '../src/level-catalog.js';
-import {scoreFor} from '../src/scoring.js';
-const state={level:LEVELS[0],persistent:true,sceneReady:true};
-const feedback=(checkpoint,extra={})=>roundFeedback({...state,checkpoint,...extra});
-assert.equal(feedback(null).qualified,false);
-assert.equal(feedback({score:3300}).goalStatus,'待结算');
-assert.equal(feedback(null,{roundBest:{score:4000,rating:'1'}}).qualified,true);
-assert.equal(feedback(null,{roundBest:{score:5500,rating:'3'}}).stars,3);
-assert.equal(feedback(null,{rebuilding:true}).message,'正在重建积木…');
+
+const level=LEVELS[4]; // 伦敦塔桥: goal 70, par 3, deep 85
+assert.equal(level.id,'tower-bridge');
+assert.equal(level.goal,70);assert.equal(level.par,3);assert.equal(level.deep,85);
+
+const result=(shots=0,tenths=0,quickTenths=0,passShot=0)=>
+  assess(level,{shots,tenths,quickTenths,passShot});
+const base={level,result:result(),sceneReady:true,rebuilding:false,buildError:'',persistent:true,
+  recordBroken:false,pendingCount:0,settling:false,timedOut:false,message:''};
+const feedback=(over={})=>roundFeedback({...base,...over});
+
+assert.equal(feedback(),'点击积木发射 · 滑动旋转');
+assert.equal(feedback({result:result(1,351,351,0)}),'再拆 34.9% 过关 · 巧拆还剩 2 发');
+assert.equal(feedback({result:result(1,351,351,0),pendingCount:1}),'积木松动中 · 稳定脱位后计分');
+assert.equal(feedback({result:result(3,500,500,0),settling:true}),'连锁中 · 等积木落稳再补射');
+assert.equal(feedback({result:result(4,500,500,0)}),'再拆 20.0% 过关 · 不限发数');
+const passedOnly=result(2,701,0,2);
+assert(passedOnly.passed&&!passedOnly.quick&&!passedOnly.deep);
+assert.equal(feedback({result:passedOnly}),'已通关 · 再拆 14.9% 可获深拆星');
+const deepOnly=result(4,860,0,4);
+assert(deepOnly.passed&&!deepOnly.quick&&deepOnly.deep);
+assert.equal(feedback({result:deepOnly}),'重试时在 3 发内过关可集齐三星');
+const threeStars=result(3,860,860,2);
+assert.equal(threeStars.stars,3);
+assert.equal(feedback({result:threeStars}),'三星达成 · 继续拆除可提高得分');
+assert.equal(feedback({result:result(6,1000,860,2)}),'已全部拆除');
+assert.equal(feedback({result:result(2,800,800,2),message:'获得巧拆星'}),'获得巧拆星');
+
+const goals=objectives(level,threeStars);
+assert.deepEqual(goals.map(g=>g.label),['通关 70%','巧拆 3 发内','深拆 85%']);
+assert(goals.every(g=>g.lit));
+assert.deepEqual(objectives(level,result()),[{label:'通关 70%',lit:false},{label:'巧拆 3 发内',lit:false},{label:'深拆 85%',lit:false}]);
+assert.equal(formatRate(711),'71.1%');
+assert.equal(starLabel(goals[0]),'通关 70%，已获得');
+assert.equal(starLabel(objectives(level,result())[0]),'通关 70%，未获得');
+
 // Check controls against a minimal DOM adapter: live updates do not require WebGL.
 class Node {
- constructor(){this.textContent='';this.attrs=new Map();this.props=new Map();this.classes=new Set();this.events={};this.style={getPropertyValue:k=>this.props.get(k),setProperty:(k,v)=>this.props.set(k,v)};this.classList={toggle:(k,v)=>v?this.classes.add(k):this.classes.delete(k)};}
- getAttribute(k){return this.attrs.get(k)}
- setAttribute(k,v){this.attrs.set(k,v)}
- addEventListener(k,v){this.events[k]=v}
+  constructor(){
+    this.textContent='';this.attrs=new Map();this.props=new Map();this.classes=new Set();this.events={};
+    this.hidden=false;this.disabled=false;this.inert=false;
+    this.style={getPropertyValue:k=>this.props.get(k),setProperty:(k,v)=>this.props.set(k,v)};
+    this.classList={toggle:(k,v)=>v?this.classes.add(k):this.classes.delete(k)};
+  }
+  getAttribute(k){return this.attrs.get(k)}
+  setAttribute(k,v){this.attrs.set(k,v)}
+  addEventListener(k,v){this.events[k]=v}
+  focus(){document.activeElement=this}
 }
-globalThis.document={createElement:()=>new Node()};
-const nodes=new Map(),mounted=[];
-const root={append(...els){mounted.push(...els);for(const el of els)for(const match of el.innerHTML.matchAll(/id="([^"]+)"/g))nodes.set('#'+match[1],new Node())},querySelector:k=>nodes.get(k)};
+globalThis.document={createElement:()=>new Node(),activeElement:null};
+const nodes=new Map();
+let header,footer;
+const root={
+  append(...els){
+    for(const el of els){
+      if(el.className==='hud')header=el;
+      if(el.className==='game-footer')footer=el;
+      for(const match of el.innerHTML.matchAll(/id="([^"]+)"/g))nodes.set('#'+match[1],new Node());
+    }
+  },
+  querySelector:k=>k==='.hud'?header:k==='.game-footer'?footer:nodes.get(k)
+};
+nodes.set('#notice',new Node());
 const ui=mountGameControls(root,{onRetry(){},onOpenLevels(){}});
-const update=(rate,extra={})=>ui.update({...state,rate,shots:2,roundScore:scoreFor(extra.shots??2,rate),best:{score:8000},...feedback(extra.checkpoint,extra),...extra});
-update(60);
-assert.equal(nodes.get('#score').textContent,'2880');
-assert.equal(nodes.get('#target-score').textContent,'3300');
-assert.equal(nodes.get('#best-score').textContent,'8000');
-assert.equal(nodes.get('#shots').textContent,'02');
-assert.equal(nodes.get('#collapse').textContent,'60%');
-assert.deepEqual([...mounted[0].innerHTML.matchAll(/<div class="score-cell [^"]+"><span class="metric-label"><i class="metric-icon [^"]+" aria-hidden="true"><\/i>([^<]+)<\/span>/g)].map(m=>m[1]),['发射','拆除率','本局','目标','最高']);
-assert(!mounted[0].innerHTML.includes('id="restart"')&&!mounted[0].innerHTML.includes('id="switch-build"'));
-assert(mounted[1].innerHTML.indexOf('id="restart"')<mounted[1].innerHTML.indexOf('id="levelTitle"'));
-assert(mounted[1].innerHTML.indexOf('id="levelTitle"')<mounted[1].innerHTML.indexOf('id="switch-build"'));
-assert(!nodes.has('#score-progress'));
-assert(!nodes.has('#settle'));
-update(80,{roundBest:{score:5120,rating:'3'},checkpoint:{score:5120},recordBroken:true,best:{score:5120}});
-assert.equal(nodes.get('#goal').textContent,'★★★ 已通关');
-assert(nodes.get('#best-score').classes.has('is-record'));
-update(80,{shots:10,roundScore:5120,roundBest:{score:5120,rating:'3'},best:{score:5120}});
-assert.equal(nodes.get('#goal').textContent,'★★★ 已通关','pass remains after continuing');
-assert.equal(nodes.get('#score').textContent,'5120','score never decreases even after inefficient shots');
-assert.equal(nodes.get('#collapse').textContent,'80%');
-update(0,{shots:0,best:{score:5120}});
-assert.equal(nodes.get('#score').textContent,'0');
-assert.equal(nodes.get('#best-score').textContent,'5120');
-assert.equal(nodes.get('#goal').textContent,'');
-ui.setMenuOpen(true);assert(mounted[0].inert&&mounted[1].inert);ui.setMenuOpen(false);assert(!mounted[0].inert&&!mounted[1].inert);
-console.log('PASS: five metrics in requested order, distinct footer, accessible pass status and live score.');
+const el=id=>root.querySelector('#'+id);
+const update=(r,extra={})=>ui.update({...base,result:r,settling:false,pendingCount:0,message:'',...extra});
+
+// The HUD exposes three live readings and three independently lit stars.
+assert.equal((header.innerHTML.match(/class="score-cell /g)||[]).length,3);
+assert(header.innerHTML.indexOf('>发射</span>')>0);
+assert(header.innerHTML.indexOf('>发射</span>')<header.innerHTML.indexOf('>已拆</span>'));
+assert(header.innerHTML.indexOf('>已拆</span>')<header.innerHTML.indexOf('>本局得分</span>'));
+assert(footer.innerHTML.indexOf('id="restart"')<footer.innerHTML.indexOf('id="levelTitle"'));
+assert(footer.innerHTML.indexOf('id="levelTitle"')<footer.innerHTML.indexOf('id="switch-build"'));
+assert(!nodes.has('#score-progress')&&!nodes.has('#settle'));
+
+update(result());
+assert.equal(el('shots').textContent,'00');
+assert.equal(el('collapse').textContent,'0.0%');
+assert.equal(el('score').textContent,'0');
+assert.equal(el('score-label').textContent,'本局得分');
+assert.equal(el('levelNo').textContent,'第01关');
+assert.equal(el('levelTitle').textContent,'伦敦塔桥');
+assert.equal(el('objective-0').textContent,'通关 70%');
+assert.equal(el('objective-1').textContent,'巧拆 3 发内');
+assert.equal(el('objective-2').textContent,'深拆 85%');
+assert(!el('objective-0').classes.has('lit')&&!el('objective-1').classes.has('lit')&&!el('objective-2').classes.has('lit'));
+assert.equal(el('goal').textContent,'');
+assert.equal(el('notice').textContent,'点击积木发射 · 滑动旋转');
+assert(el('notice').classes.has('is-guide'));
+assert.equal(el('round-status').hidden,true);
+assert.equal(el('restart').disabled,false);
+assert.equal(el('switch-build').disabled,false);
+
+const opening=result(1,351,351,0);
+update(opening);
+assert.equal(el('shots').textContent,'01');
+assert.equal(el('collapse').textContent,'35.1%');
+assert.equal(el('score').textContent,'2457');
+assert.equal(el('notice').textContent,'再拆 34.9% 过关 · 巧拆还剩 2 发');
+assert(!el('notice').classes.has('is-guide'));
+
+update(threeStars,{message:'三星达成！'});
+assert.equal(el('shots').textContent,'03');
+assert.equal(el('collapse').textContent,'86.0%');
+assert.equal(el('score').textContent,'9020');
+assert.equal(el('goal').textContent,'通关 70%已达成，巧拆 3 发内已达成，深拆 85%已达成');
+assert(el('objective-0').classes.has('lit')&&el('objective-1').classes.has('lit')&&el('objective-2').classes.has('lit'));
+assert.equal(el('objective-2').getAttribute('aria-label'),'深拆 85%，已获得');
+assert.equal(el('notice').textContent,'三星达成！');
+
+update(threeStars,{recordBroken:true,best:{score:9020}});
+assert.equal(el('score-label').textContent,'新纪录');
+assert(el('score').classes.has('is-record'));
+
+update(passedOnly,{recordBroken:true,persistent:false});
+assert.equal(el('score-label').textContent,'本局得分');
+assert(!el('score').classes.has('is-record'));
+assert.equal(el('goal').textContent,'通关 70%已达成');
+assert(el('objective-0').classes.has('lit')&&!el('objective-1').classes.has('lit')&&!el('objective-2').classes.has('lit'));
+assert.equal(el('round-status').hidden,false);
+assert.equal(el('status-message').textContent,'本次成绩仅在当前页面保留');
+assert.equal(el('dismiss-status').hidden,false);
+el('dismiss-status').events.click();
+assert.equal(el('round-status').hidden,true);
+
+update(passedOnly,{timedOut:true});
+assert.equal(el('round-status').hidden,false);
+assert.equal(el('status-message').textContent,'仍在落稳 · 暂计 '+passedOnly.score+' 分');
+assert.equal(el('dismiss-status').hidden,false);
+el('dismiss-status').events.click();
+assert.equal(el('round-status').hidden,true);
+
+update(passedOnly,{rebuilding:true});
+assert.equal(el('restart').disabled,true);
+assert.equal(el('switch-build').disabled,true);
+assert.equal(el('status-message').textContent,'正在重建积木…');
+assert.equal(el('dismiss-status').hidden,true);
+assert.equal(el('round-status').hidden,false);
+
+update(result());
+assert.equal(el('score').textContent,'0');
+assert.equal(el('collapse').textContent,'0.0%');
+assert.equal(el('goal').textContent,'');
+
+ui.setMenuOpen(true);assert(header.inert&&footer.inert);
+ui.setMenuOpen(false);assert(!header.inert&&!footer.inert);
+ui.setDialogOpen(true);assert(header.inert&&footer.inert);
+ui.setDialogOpen(false);assert(!header.inert&&!footer.inert);
+
+console.log('PASS: new HUD metrics, independent stars, progress guidance, record, timeout, storage warning and inert states.');
