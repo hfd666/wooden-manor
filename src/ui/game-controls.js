@@ -11,17 +11,17 @@ export function roundFeedback({level,result,settling,pendingCount,message}){
   if(result.tenths===1000)return '已全部拆除';
   if(message)return message;
   if(!result.shots)return '点击积木发射 · 滑动旋转';
-  if(result.deep)return result.quick?'三星达成 · 继续拆除可提高得分':'重试时在 '+level.par+' 发内过关可集齐三星';
+  if(result.deep)return result.quick?'三星达成 · 继续拆除可提高得分':'重试时在 '+level.par+' 发内通关可集齐三星';
   if(result.passed){
     const deepLeft=level.deepShots-result.shots;
-    return deepLeft>0?'已通关 · 再拆 '+formatRate(level.deep*10-result.tenths)+' 可获深拆星（还剩 '+deepLeft+' 发）':
-      '已通关 · 重试时 '+level.deepShots+' 发内拆到 '+level.deep+'% 可获深拆星';
+    return deepLeft>0?'已通关 · 再拆 '+formatRate(level.deep*10-result.tenths)+' 可获 '+level.deepShots+' 发内通关（还剩 '+deepLeft+' 发）':
+      '已通关 · 重试时 '+level.deepShots+' 发内拆到 '+level.deep+'% 可获 '+level.deepShots+' 发内通关';
   }
   const left=level.par-result.shots;
   if((settling||pendingCount)&&left===0)return '连锁中 · 等积木落稳再补射';
   if(pendingCount)return '积木松动中 · 稳定脱位后计分';
   const gap='再拆 '+formatRate(level.goal*10-result.tenths)+' 过关';
-  return left>0?gap+' · 巧拆还剩 '+left+' 发':gap+' · 不限发数';
+  return left>0?gap+' · '+level.par+' 发内通关还剩 '+left+' 发':gap+' · 不限发数';
 }
 
 export function mountGameControls(root,{onRetry,onOpenLevels}){

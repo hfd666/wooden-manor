@@ -17,15 +17,16 @@ export class ImpactFeedback {
   onFire(){
     this.hintUntil=this.expires=0;
   }
-  progress(now,previous,result){
+  progress(now,previous,result,level){
     if(result.score>previous.score){
       this.lastGainShot=result.shots;
       this.hintUntil=0;
     }
     if(result.stars>previous.stars){
       this.text=result.miracle&&!previous.passed?'一击奇迹！':
-        result.stars===3?'三星达成！':result.deep?'获得深拆星':
-        result.quick?'通关 · 获得巧拆星':'已通关！';
+        result.stars===3?'三星达成！':
+        result.deep&&level?'获得 '+level.deepShots+' 发内通关！':
+        result.quick&&level?level.par+' 发内通关！':'已通关！';
       this.expires=now+1.6;
     }else if(result.score>previous.score && now>=this.expires){
       this.text='拆除 +'+(result.score-previous.score)+' 分';

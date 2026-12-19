@@ -7,13 +7,14 @@ export function passSummary(index,result,best,persistent=true){
   if(!level||!result?.passed)return null;
   const goals=objectives(level,result);
   const breakdown=['拆除 '+result.tenths*POINTS_PER_TENTH];
-  if(result.quick)breakdown.push('巧拆 +'+STAR_BONUS);
-  if(result.deep)breakdown.push('深拆 +'+STAR_BONUS);
+  if(result.quick)breakdown.push(level.par+' 发内通关 +'+STAR_BONUS);
+  if(result.deep)breakdown.push(level.deepShots+' 发内通关 '+level.deep+'% +'+STAR_BONUS);
   const deepLeft=level.deepShots-result.shots;
   const rule=result.deep&&result.quick?(result.tenths===1000?'全部拆除 · 满分达成':'三星达成 · 继续拆除还能提高得分'):
-    !result.deep&&deepLeft>0?'再拆 '+formatRate(level.deep*10-result.tenths)+' 可获深拆星和 '+STAR_BONUS+' 分（限 '+level.deepShots+' 发内）':
-    !result.quick?level.par+' 发内拆到 '+level.goal+'% 可集齐三星':
-    level.deepShots+' 发内拆到 '+level.deep+'% 可获深拆星和 '+STAR_BONUS+' 分';
+    !result.deep&&deepLeft>0?'再拆 '+formatRate(level.deep*10-result.tenths)+' 可获 '+level.deepShots+' 发内通关并加 '+STAR_BONUS+' 分（还剩 '+deepLeft+' 发）':
+    !result.deep&&!result.quick?'重试时 '+level.par+' 发内通关并拆到 '+level.deep+'% 可集齐三星':
+    !result.deep?'重试时 '+level.deepShots+' 发内拆到 '+level.deep+'% 可获 '+level.deepShots+' 发内通关并加 '+STAR_BONUS+' 分':
+    '重试时 '+level.par+' 发内通关可集齐三星';
   const action=result.deep&&result.quick?'再挑战':
     !result.deep&&deepLeft>0?'继续拆到 '+level.deep+'%':
     !result.quick?'重试 · '+level.par+' 发内通关':'重试挑战';

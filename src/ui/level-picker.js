@@ -61,7 +61,7 @@ export function mountLevelPicker(root,{getRecord,onSelect,onVisibility}){
     const detail=span('level-detail','');
     detail.append(span('level-name',row.name));
     const {goal,par,deep,deepShots}=row.level;
-    detail.append(span('level-targets',goal+'% 通关 · 巧拆 '+par+' 发 · 深拆 '+deepShots+' 发内 '+deep+'%'));
+    detail.append(span('level-targets','通关 '+goal+'% · '+par+' 发内通关 · '+deepShots+' 发内通关 '+deep+'%'));
     if(row.fewestShots)detail.append(span('level-award',row.fewestShots===1?'一击奇迹':'最少 '+row.fewestShots+' 发通关'));
     const record=span('level-row-score','');
     if(row.stars){
