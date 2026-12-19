@@ -29,7 +29,7 @@ assert.equal(close.action,'继续拆到 85%');
 assert.equal(close.best,7000);
 assert.equal(close.persistent,true);
 assert.equal(close.next,target('taj-mahal'));
-assert.deepEqual(close.goals.map(g=>g.label),['通关 70%','3 发内 70%','4 发内 85%']);
+assert.deepEqual(close.goals.map(g=>g.label),['通关 75%','3 发内 75%','4 发内 75%']);
 assert.deepEqual(close.goals.map(g=>g.lit),[true,true,false]);
 
 // Deep first but missed the par window: retry is the only path to three stars.
@@ -136,9 +136,9 @@ assert.equal(node('continue').textContent,'继续拆到 85%');
 assert.equal(node('next').textContent,'下一关');
 assert.equal(node('next').getAttribute('data-next'),'1');
 assert.equal(node('storage').hidden,true);
-assert.equal(node('objective-0').textContent,'通关 70%');
-assert.equal(node('objective-1').textContent,'3 发内 70%');
-assert.equal(node('objective-2').textContent,'4 发内 85%');
+assert.equal(node('objective-0').textContent,'通关 75%');
+assert.equal(node('objective-1').textContent,'3 发内 75%');
+assert.equal(node('objective-2').textContent,'4 发内 75%');
 assert(node('objective-0').classes.has('lit')&&node('objective-1').classes.has('lit')&&!node('objective-2').classes.has('lit'));
 assert.equal((node('stars').innerHTML.match(/is-lit/g)||[]).length,2);
 assert.equal((node('stars').innerHTML.match(/is-dim/g)||[]).length,1);
