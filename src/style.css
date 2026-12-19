@@ -158,11 +158,11 @@ html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pass-stats #pass-rate{color:#de4c1f}
 .pass-panel .pass-rule{margin:0 0 3.4cqw;padding:0;border:0;color:#85592c;font-size:3.2cqw;line-height:1.5;font-weight:650;letter-spacing:.01em}
 #pass-storage{font-size:3cqw;color:#983913;margin:-2cqw 0 2cqw}
-.pass-actions{display:grid;grid-template-columns:1.16fr 1fr;gap:2.8cqw;margin:0 .8cqw}
-.pass-actions button{height:11.6cqw;min-height:min(44px,14cqw);padding:0 1.2cqw;border-radius:99px;font-size:3.9cqw;font-weight:900;letter-spacing:.04em;line-height:1;white-space:nowrap}
+.pass-actions{display:flex;gap:2.6cqw;margin:0 .8cqw}
+.pass-actions button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;height:11.6cqw;min-height:min(44px,14cqw);padding:0 3.1cqw;border-radius:99px;font-size:3.9cqw;font-weight:900;letter-spacing:.04em;line-height:1;white-space:nowrap}
 .pass-actions .wood{background:linear-gradient(180deg,#fff7e0 0%,#fbe6af 48%,#f3c367 100%);border:1.5px solid #f7da93;color:#6b3d12;text-shadow:0 1px 0 #fff8d8;box-shadow:0 .55cqw 0 #cf9a3f,0 1.1cqw 1.6cqw #7a4f2345,inset 0 .4cqw .35cqw #fffdf2,inset 0 -.55cqw .7cqw #dd9b3a55}
 .pass-actions .blue{background:linear-gradient(180deg,#55a6fb 0%,#2a76e6 52%,#1b57c4 100%);border:1.5px solid #9dc6ff;color:#fff;text-shadow:0 .25cqw .1cqw #0f3b8a;box-shadow:0 .55cqw 0 #143f8e,0 1.1cqw 1.6cqw #123a7a4a,inset 0 .4cqw .4cqw #bfe0ffb8,inset 0 -.5cqw .7cqw #11409f7a}
-.pass-actions .blue::after{content:'';display:block;flex:none;width:1.5cqw;height:1.5cqw;margin-left:1.5cqw;border-top:.46cqw solid #fff;border-right:.46cqw solid #fff;border-radius:.15cqw;transform:rotate(45deg) translateY(.12cqw);filter:drop-shadow(0 .1cqw 0 #0f3b8a66)}
+.pass-actions .blue::after{content:'';display:block;flex:none;width:1.5cqw;height:1.5cqw;margin-left:1.3cqw;border-top:.46cqw solid #fff;border-right:.46cqw solid #fff;border-radius:.15cqw;transform:rotate(45deg) translateY(.12cqw);filter:drop-shadow(0 .1cqw 0 #0f3b8a66)}
 .pass-actions .blue[data-next="0"]::after{display:none}
 .pass-overlay.flying{pointer-events:auto;background:transparent}
 .pass-overlay.flying .pass-panel{pointer-events:none;animation:none}
